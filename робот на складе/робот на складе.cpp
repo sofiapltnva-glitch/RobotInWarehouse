@@ -56,7 +56,15 @@ void tryMoveRobot(int stepRow, int stepCol) {
   int nextCol = robotCol + stepCol;
 
   if (board[nextRow][nextCol] == '#') return;
-  if (board[nextRow][nextCol] == '$') return;
+
+  if (board[nextRow][nextCol] == '$') {
+    int boxNewRow = nextRow + stepRow;
+    int boxNewCol = nextCol + stepCol;
+    if (board[boxNewRow][boxNewCol] != ' ') return;
+
+    board[boxNewRow][boxNewCol] = '$';
+    board[nextRow][nextCol] = ' ';
+  }
 
   robotRow = nextRow;
   robotCol = nextCol;
