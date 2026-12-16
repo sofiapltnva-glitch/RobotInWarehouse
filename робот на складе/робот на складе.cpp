@@ -51,6 +51,14 @@ void drawBoard() {
   cout << "Moves: " << moveCount << "\n";
 }
 
+bool allBoxesOnTargets() {
+  for (int row = 0; row < (int)board.size(); ++row)
+    for (int col = 0; col < (int)board[row].size(); ++col)
+      if (board[row][col] == '$' && targets[row][col] != '.')
+        return false;
+  return true;
+}
+
 void tryMoveRobot(int stepRow, int stepCol) {
   int nextRow = robotRow + stepRow;
   int nextCol = robotCol + stepCol;
@@ -76,6 +84,10 @@ int main() {
 
   while (true) {
     drawBoard();
+    if (allBoxesOnTargets()) {
+      cout << "You win!\n";
+      break;
+    }
 
     char command;
     cin >> command;
