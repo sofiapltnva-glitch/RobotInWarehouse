@@ -51,7 +51,31 @@ void drawBoard() {
   cout << "Moves: " << moveCount << "\n";
 }
 
+void tryMoveRobot(int stepRow, int stepCol) {
+  int nextRow = robotRow + stepRow;
+  int nextCol = robotCol + stepCol;
+
+  if (board[nextRow][nextCol] == '#') return;
+  if (board[nextRow][nextCol] == '$') return;
+
+  robotRow = nextRow;
+  robotCol = nextCol;
+  ++moveCount;
+}
+
 int main() {
   prepareLevel();
-  drawBoard();
+
+  while (true) {
+    drawBoard();
+
+    char command;
+    cin >> command;
+
+    if (command == 'q') break;
+    else if (command == 'w') tryMoveRobot(-1, 0);
+    else if (command == 's') tryMoveRobot(1, 0);
+    else if (command == 'a') tryMoveRobot(0, -1);
+    else if (command == 'd') tryMoveRobot(0, 1);
+  }
 }
