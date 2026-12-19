@@ -16,8 +16,8 @@ vector<string> board = {
     "#   .   #",
     "# $ # $ #",
     "#   @   #",
-    "# . # . #",
-    "# $     #",
+    "#   # . #",
+    "# $ .   #",
     "#########"
 };
 
@@ -60,14 +60,16 @@ void drawBoard() {
 }
 
 void printControls() {
-  cout << "\nControls:\n";
+  cout << "Controls:\n";
   cout << "  w - up\n";
   cout << "  s - down\n";
   cout << "  a - left\n";
   cout << "  d - right\n";
   cout << "  u - undo\n";
   cout << "  q - quit\n";
-  cout << "Symbols: @ robot, $ box, . target, * box on target, + robot on target, # wall\n";
+  cout << "Symbols:\n";
+  cout << "  @ robot, $ box, . target\n";
+  cout << "  * box on target, + robot on target, # wall\n\n";
 }
 
 bool allBoxesOnTargets() {
@@ -115,13 +117,13 @@ void undoMove() {
 
 int main() {
   prepareLevel();
+  printControls();
 
   while (true) {
     drawBoard();
     bool isLevelComplete = allBoxesOnTargets();
     if (isLevelComplete)
       cout << "You win! Only u (undo) and q (quit) work now.\n";
-    printControls();
 
     char command;
     cin >> command;
