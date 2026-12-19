@@ -4,13 +4,6 @@
 
 using namespace std;
 
-struct GameState {
-  vector<string> board;
-  int robotRow;
-  int robotCol;
-  int moveCount;
-};
-
 vector<string> board = {
     "#########",
     "#   .   #",
@@ -21,55 +14,36 @@ vector<string> board = {
     "#########"
 };
 
-vector<string> targets;
-vector<GameState> history;
-int robotRow, robotCol;
-int moveCount = 0;
+vector<string> targets = {
+    "#########",
+    "#   .   #",
+    "#   #   #",
+    "#       #",
+    "#   # . #",
+    "#   .   #",
+    "#########"
+};
 
-void prepareLevel() {
-  targets = board;
-  for (int row = 0; row < (int)board.size(); ++row) {
-    for (int col = 0; col < (int)board[row].size(); ++col) {
-      targets[row][col] = (board[row][col] == '.') ? '.' : ' ';
-      if (board[row][col] == '.') board[row][col] = ' ';
-      if (board[row][col] == '@') {
-        robotRow = row;
-        robotCol = col;
-        board[row][col] = ' ';
-      }
-    }
-  }
-}
+vector<vector<string>> history;
 
 void drawBoard() {
   for (int row = 0; row < (int)board.size(); ++row) {
     for (int col = 0; col < (int)board[row].size(); ++col) {
-      bool isTarget = (targets[row][col] == '.');
       char symbol = board[row][col];
-      if (row == robotRow && col == robotCol)
-        symbol = isTarget ? '+' : '@';
-      else if (symbol == '$')
-        symbol = isTarget ? '*' : '$';
-      else if (isTarget)
-        symbol = '.';
+      bool isTarget = (targets[row][col] == '.');
+      if (symbol == '@' && isTarget) symbol = '+';
+      else if (symbol == '$' && isTarget) symbol = '*';
+      else if (symbol == ' ' && isTarget) symbol = '.';
       cout << symbol;
     }
     cout << "\n";
   }
-  cout << "Moves: " << moveCount << "\n";
+  cout << "Moves: " << history.size() << "\n";
 }
 
 void printControls() {
-  cout << "Controls:\n";
-  cout << "  w - up\n";
-  cout << "  s - down\n";
-  cout << "  a - left\n";
-  cout << "  d - right\n";
-  cout << "  u - undo\n";
-  cout << "  q - quit\n";
-  cout << "Symbols:\n";
-  cout << "  @ robot, $ box, . target\n";
-  cout << "  * box on target, + robot on target, # wall\n\n";
+  cout << "Controls: w - up, s - down, a - left, d - right, u - undo, q - quit\n";
+  cout << "Symbols: @ - robot, $ - box, . - target, * - box on target, + - robot on target, # - wall\n\n";
 }
 
 bool allBoxesOnTargets() {
@@ -81,25 +55,31 @@ bool allBoxesOnTargets() {
 }
 
 void tryMoveRobot(int stepRow, int stepCol) {
+  int robotRow = 0, robotCol = 0;
+  for (int row = 0; row < (int)board.size(); ++row)
+    for (int col = 0; col < (int)board[row].size(); ++col)
+      if (board[row][col] == '@') {
+        robotRow = row;
+        robotCol = col;
+      }
+
   int nextRow = robotRow + stepRow;
   int nextCol = robotCol + stepCol;
-  GameState stateBeforeMove = { board, robotRow, robotCol, moveCount };
+  char nextCell = board[nextRow][nextCol];
+  vector<string> boardBeforeMove = board;
 
-  if (board[nextRow][nextCol] == '#') return;
+  if (nextCell == '#') return;
 
-  if (board[nextRow][nextCol] == '$') {
-    int boxNewRow = nextRow + stepRow;
-    int boxNewCol = nextCol + stepCol;
-    if (board[boxNewRow][boxNewCol] != ' ') return;
-
-    board[boxNewRow][boxNewCol] = '$';
-    board[nextRow][nextCol] = ' ';
+  if (nextCell == '$') {
+    int boxRow = nextRow + stepRow;
+    int boxCol = nextCol + stepCol;
+    if (board[boxRow][boxCol] != ' ') return;
+    board[boxRow][boxCol] = '$';
   }
 
-  robotRow = nextRow;
-  robotCol = nextCol;
-  ++moveCount;
-  history.push_back(stateBeforeMove);
+  board[robotRow][robotCol] = ' ';
+  board[nextRow][nextCol] = '@';
+  history.push_back(boardBeforeMove);
 }
 
 void undoMove() {
@@ -107,16 +87,11 @@ void undoMove() {
     cout << "Nothing to undo\n";
     return;
   }
-  GameState previousState = history.back();
+  board = history.back();
   history.pop_back();
-  board = previousState.board;
-  robotRow = previousState.robotRow;
-  robotCol = previousState.robotCol;
-  moveCount = previousState.moveCount;
 }
 
 int main() {
-  prepareLevel();
   printControls();
 
   while (true) {
