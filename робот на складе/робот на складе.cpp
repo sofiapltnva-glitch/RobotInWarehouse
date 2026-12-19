@@ -4,6 +4,13 @@
 
 using namespace std;
 
+struct GameState {
+  vector<string> board;
+  int robotRow;
+  int robotCol;
+  int moveCount;
+};
+
 vector<string> board = {
     "#########",
     "#   .   #",
@@ -15,6 +22,7 @@ vector<string> board = {
 };
 
 vector<string> targets;
+vector<GameState> history;
 int robotRow, robotCol;
 int moveCount = 0;
 
@@ -62,6 +70,7 @@ bool allBoxesOnTargets() {
 void tryMoveRobot(int stepRow, int stepCol) {
   int nextRow = robotRow + stepRow;
   int nextCol = robotCol + stepCol;
+  GameState stateBeforeMove = { board, robotRow, robotCol, moveCount };
 
   if (board[nextRow][nextCol] == '#') return;
 
@@ -77,6 +86,20 @@ void tryMoveRobot(int stepRow, int stepCol) {
   robotRow = nextRow;
   robotCol = nextCol;
   ++moveCount;
+  history.push_back(stateBeforeMove);
+}
+
+void undoMove() {
+  if (history.empty()) {
+    cout << "Nothing to undo\n";
+    return;
+  }
+  GameState previousState = history.back();
+  history.pop_back();
+  board = previousState.board;
+  robotRow = previousState.robotRow;
+  robotCol = previousState.robotCol;
+  moveCount = previousState.moveCount;
 }
 
 int main() {
@@ -93,6 +116,7 @@ int main() {
     cin >> command;
 
     if (command == 'q') break;
+    else if (command == 'u') undoMove();
     else if (command == 'w') tryMoveRobot(-1, 0);
     else if (command == 's') tryMoveRobot(1, 0);
     else if (command == 'a') tryMoveRobot(0, -1);
