@@ -118,10 +118,9 @@ int main() {
 
   while (true) {
     drawBoard();
-    if (allBoxesOnTargets()) {
-      cout << "You win!\n";
-      break;
-    }
+    bool isLevelComplete = allBoxesOnTargets();
+    if (isLevelComplete)
+      cout << "You win! Only u (undo) and q (quit) work now.\n";
     printControls();
 
     char command;
@@ -129,6 +128,7 @@ int main() {
 
     if (command == 'q') break;
     else if (command == 'u') undoMove();
+    else if (isLevelComplete) continue;
     else if (command == 'w') tryMoveRobot(-1, 0);
     else if (command == 's') tryMoveRobot(1, 0);
     else if (command == 'a') tryMoveRobot(0, -1);
