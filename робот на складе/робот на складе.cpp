@@ -59,6 +59,17 @@ void drawBoard() {
   cout << "Moves: " << moveCount << "\n";
 }
 
+void printControls() {
+  cout << "\nControls:\n";
+  cout << "  w - up\n";
+  cout << "  s - down\n";
+  cout << "  a - left\n";
+  cout << "  d - right\n";
+  cout << "  u - undo\n";
+  cout << "  q - quit\n";
+  cout << "Symbols: @ robot, $ box, . target, * box on target, + robot on target, # wall\n";
+}
+
 bool allBoxesOnTargets() {
   for (int row = 0; row < (int)board.size(); ++row)
     for (int col = 0; col < (int)board[row].size(); ++col)
@@ -111,6 +122,7 @@ int main() {
       cout << "You win!\n";
       break;
     }
+    printControls();
 
     char command;
     cin >> command;
