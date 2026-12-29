@@ -1,4 +1,9 @@
-﻿#include <iostream>
+﻿/******************************
+* Автор: Платонова Софья      *
+* Робот на складе             *
+******************************/
+
+#include <iostream>
 #include <vector>
 #include <string>
 
@@ -27,13 +32,22 @@ vector<string> targets = {
 vector<vector<string>> history;
 
 void drawBoard() {
+  char symbol = ' ';
+  bool isTarget = false;
+
   for (int row = 0; row < (int)board.size(); ++row) {
     for (int col = 0; col < (int)board[row].size(); ++col) {
-      char symbol = board[row][col];
-      bool isTarget = (targets[row][col] == '.');
-      if (symbol == '@' && isTarget) symbol = '+';
-      else if (symbol == '$' && isTarget) symbol = '*';
-      else if (symbol == ' ' && isTarget) symbol = '.';
+      symbol = board[row][col];
+      isTarget = (targets[row][col] == '.');
+      if (symbol == '@' && isTarget) {
+        symbol = '+';
+      }
+      else if (symbol == '$' && isTarget) {
+        symbol = '*';
+      }
+      else if (symbol == ' ' && isTarget) {
+        symbol = '.';
+      }
       cout << symbol;
     }
     cout << "\n";
@@ -42,38 +56,55 @@ void drawBoard() {
 }
 
 void printControls() {
-  cout << "Controls: w - up, s - down, a - left, d - right, u - undo, q - quit\n";
-  cout << "Symbols: @ - robot, $ - box, . - target, * - box on target, + - robot on target, # - wall\n\n";
+  cout << "Controls: w - up, s - down, a - left, d - right, u - undo, q - quit\n"
+       << "Symbols: @ - robot, $ - box, . - target, * - box on target, + - robot on target, # - wall\n\n";
 }
 
 bool allBoxesOnTargets() {
-  for (int row = 0; row < (int)board.size(); ++row)
-    for (int col = 0; col < (int)board[row].size(); ++col)
-      if (board[row][col] == '$' && targets[row][col] != '.')
+  for (int row = 0; row < (int)board.size(); ++row) {
+    for (int col = 0; col < (int)board[row].size(); ++col) {
+      if (board[row][col] == '$' && targets[row][col] != '.') {
         return false;
+      }
+    }
+  }
   return true;
 }
 
 void tryMoveRobot(int stepRow, int stepCol) {
-  int robotRow = 0, robotCol = 0;
-  for (int row = 0; row < (int)board.size(); ++row)
-    for (int col = 0; col < (int)board[row].size(); ++col)
+  int robotRow = 0;
+  int robotCol = 0;
+  int nextRow = 0;
+  int nextCol = 0;
+  int boxRow = 0;
+  int boxCol = 0;
+  char nextCell = ' ';
+  vector<string> boardBeforeMove;
+
+  for (int row = 0; row < (int)board.size(); ++row) {
+    for (int col = 0; col < (int)board[row].size(); ++col) {
       if (board[row][col] == '@') {
         robotRow = row;
         robotCol = col;
       }
+    }
+  }
 
-  int nextRow = robotRow + stepRow;
-  int nextCol = robotCol + stepCol;
-  char nextCell = board[nextRow][nextCol];
-  vector<string> boardBeforeMove = board;
+  nextRow = robotRow + stepRow;
+  nextCol = robotCol + stepCol;
+  nextCell = board[nextRow][nextCol];
+  boardBeforeMove = board;
 
-  if (nextCell == '#') return;
+  if (nextCell == '#') {
+    return;
+  }
 
   if (nextCell == '$') {
-    int boxRow = nextRow + stepRow;
-    int boxCol = nextCol + stepCol;
-    if (board[boxRow][boxCol] != ' ') return;
+    boxRow = nextRow + stepRow;
+    boxCol = nextCol + stepCol;
+    if (board[boxRow][boxCol] != ' ') {
+      return;
+    }
     board[boxRow][boxCol] = '$';
   }
 
@@ -92,23 +123,40 @@ void undoMove() {
 }
 
 int main() {
+  bool isLevelComplete = false;
+  char command = ' ';
+
   printControls();
 
   while (true) {
     drawBoard();
-    bool isLevelComplete = allBoxesOnTargets();
-    if (isLevelComplete)
+    isLevelComplete = allBoxesOnTargets();
+    if (isLevelComplete) {
       cout << "You win! Only u (undo) and q (quit) work now.\n";
+    }
 
-    char command;
     cin >> command;
 
-    if (command == 'q') break;
-    else if (command == 'u') undoMove();
-    else if (isLevelComplete) continue;
-    else if (command == 'w') tryMoveRobot(-1, 0);
-    else if (command == 's') tryMoveRobot(1, 0);
-    else if (command == 'a') tryMoveRobot(0, -1);
-    else if (command == 'd') tryMoveRobot(0, 1);
+    if (command == 'q') {
+      break;
+    }
+    else if (command == 'u') {
+      undoMove();
+    }
+    else if (isLevelComplete) {
+      continue;
+    }
+    else if (command == 'w') {
+      tryMoveRobot(-1, 0);
+    }
+    else if (command == 's') {
+      tryMoveRobot(1, 0);
+    }
+    else if (command == 'a') {
+      tryMoveRobot(0, -1);
+    }
+    else if (command == 'd') {
+      tryMoveRobot(0, 1);
+    }
   }
 }

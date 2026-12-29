@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  Project Path="RobotInWarehouse/RobotInWarehouse.vcxproj" Id="993723e0-c909-43d6-834f-533f6695454f" />
+  <Project Path="RobotInWarehouse/RobotInWarehouse.vcxproj" Id="993723e0-c909-43d6-834f-533f6695454f" />
 </Solution>
